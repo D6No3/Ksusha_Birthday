@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С 18-летием, Ксюша! 💖</title>
+  <meta name="description" content="Поздравление с 18-летием для Ксюши!" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="congrats.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
+</head>
+<body>
+  <!-- Прелоадер -->
+  <div class="preloader" id="preloader">
+    <div class="loader-circle"></div>
+    <div class="preloader-icon">💌</div>
+    <div class="loading-text">Готовим поздравление...</div>
+  </div>
+
+  <!-- Плавающие эмодзи -->
+  <div class="balloons-container" id="balloonsContainer"></div>
+
+  <!-- Конфетти -->
+  <div id="confetti-container"></div>
+
+  <!-- Тема -->
+  <div class="theme-toggle">
+    <button id="theme-button" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <!-- Бейдж -->
+  <div class="badge">💖 Продам дрова +735446881135 💖</div>
+
+  <!-- Навигационные кнопки -->
+  <button class="nav-btn prev" onclick="navigateTo('index.html')" title="На главную">🏠</button>
+
+  <!-- ================================ -->
+  <!-- СЕКЦИЯ 1: ПИСЬМО-ПОЗДРАВЛЕНИЕ -->
+  <!-- ================================ -->
+  <section id="letter" class="section">
+    <div class="glass-container letter-container">
+      <div class="letter-paper">
+        <div class="letter-decoration">
+          <span>💖</span><span>🌸</span><span>💖</span>
+        </div>
+        <h1 class="letter-greeting">Дорогая Ксюша! 💕</h1>
+        <div class="letter-body" id="letterBody"></div>
+        <div class="letter-footer">
+          <p class="letter-signature">С любовью,</p>
+          <p class="letter-name">Твой парень, который Илюша ❤️</p>
+          <p class="letter-date">31.07.2026</p>
+        </div>
+        <div class="letter-decoration bottom">
+          <span>💖</span><span>🎀</span><span>💖</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================ -->
+  <!-- СЕКЦИЯ 2: ГАЛЕРЕЯ -->
+  <!-- ================================ -->
+  <section id="gallery" class="section">
+    <div class="glass-container gallery-container">
+      <h1 class="section-title">📸 Наши воспоминания</h1>
+      <p class="section-subtitle"></p>
+      
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- Фото будут добавлены через JS, тут заглушка -->
+        <div class="gallery-item gallery-placeholder" onclick="alert('Добавь сюда свои фотографии! 📷')">
+          <div class="gallery-placeholder-inner">
+            <span class="gallery-placeholder-icon">📷</span>
+            <span>Твоё фото</span>
+          </div>
+        </div>
+        <div class="gallery-item gallery-placeholder" onclick="alert('Добавь сюда свои фотографии! 📷')">
+          <div class="gallery-placeholder-inner">
+            <span class="gallery-placeholder-icon">🌟</span>
+            <span>Наше фото</span>
+          </div>
+        </div>
+        <div class="gallery-item gallery-placeholder" onclick="alert('Добавь сюда свои фотографии! 📷')">
+          <div class="gallery-placeholder-inner">
+            <span class="gallery-placeholder-icon">💕</span>
+            <span>Ещё фото</span>
+          </div>
+        </div>
+        <div class="gallery-item gallery-placeholder" onclick="alert('Добавь сюда свои фотографии! 📷')">
+          <div class="gallery-placeholder-inner">
+            <span class="gallery-placeholder-icon">🎉</span>
+            <span>И ещё</span>
+          </div>
+        </div>
+        <div class="gallery-item gallery-placeholder" onclick="alert('Добавь сюда свои фотографии! 📷')">
+          <div class="gallery-placeholder-inner">
+            <span class="gallery-placeholder-icon">🌸</span>
+            <span>Фото 5</span>
+          </div>
+        </div>
+        <div class="gallery-item gallery-placeholder" onclick="alert('Добавь сюда свои фотографии! 📷')">
+          <div class="gallery-placeholder-inner">
+            <span class="gallery-placeholder-icon">✨</span>
+            <span>Фото 6</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================ -->
+  <!-- СЕКЦИЯ 3: КНОПКА К ПОЖЕЛАНИЯМ ДРУЗЕЙ -->
+  <!-- ================================ -->
+  <section id="to-wishes" class="section">
+    <div class="glass-container" style="text-align: center; max-width: 600px;">
+      <h1 class="section-title">💐 Поздравления от друзей</h1>
+      <p class="section-subtitle">Посмотри, какие тёплые слова тебе оставили друзья! 💝</p>
+      <button class="submit-wish-btn" onclick="navigateTo('wishes.html')" style="max-width: 350px; margin: 0 auto;">
+        💐 Перейти к поздравлениям друзей
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== Лайтбокс ===== -->
+  <div id="lightbox" class="lightbox" style="display:none;" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Фото" />
+  </div>
+
+  <!-- Финишная строка -->
+  <div class="footer-section">
+    <div class="bouncing-row">
+      <span>🎉</span>
+      <span>🎂</span>
+      <span>🎁</span>
+      <span>🥳</span>
+      <span>💖</span>
+      <span>🌸</span>
+      <span>✨</span>
+      <span>🎊</span>
+    </div>
+    <p class="footer-small">Сделано с любовью ❤️</p>
+  </div>
+
+  <script>
+    // ===== ТЕМА =====
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById('theme-button');
+      if (body.classList.contains('dark-theme')) {
+        body.classList.remove('dark-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        body.classList.add('dark-theme');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.getElementById('theme-button').textContent = '☀️';
+    }
+
+    // ===== НАВИГАЦИЯ =====
+    function navigateTo(page) {
+      document.body.classList.add('page-transition');
+      setTimeout(() => { window.location.href = page; }, 300);
+    }
+
+    // ===== ПИСЬМО С ПЕЧАТАНИЕМ =====
+    /*const letterText = `Сегодня особенный день — твой 18-й день рождения! 🎉
+
+Я хочу, чтобы ты знала: ты — удивительный человек. Твоя улыбка освещает всё вокруг, твоя доброта согревает сердца, а твоя энергия вдохновляет. 
+
+18 лет — это не просто цифра. Это начало новой главы, где ты можешь всё! Мир открывает перед тобой свои двери, и я уверен(а), что ты добьёшься всего, о чём мечтаешь.
+
+Спасибо тебе за каждый момент, за каждый смех, за каждую нашу встречу. Ты делаешь этот мир лучше просто тем, что ты есть.
+
+Пусть в твоей жизни будет много счастья, любви, ярких событий и настоящих друзей. Пусть каждый день приносит радость, а мечты сбываются одна за другой.
+
+С днём рождения, Ксюша! Ты заслуживаешь всего самого лучшего! 💖✨🎉`;*/
+
+    const letterText = `Йоу бич секси детка, как дела, поздравляю тебя с днём твоего рождения. Тебе уже 18, а это значит, что уже можно пить пиво. Так вот, 18 лет, это скоро уже и 19 почти, даже можно округлить до 20 почти, ты уже взрослая, умеешь думать головой, активно проходишь испытания жизни на изи, и т.д. И я так рад видеть, как ты личностно растёшь, как ты добиваешься всех своих целей йоу бич. Спасибо тебе, что ты дополнила мою жизнь самыми красивыми улыбками, неотразимым взглядом, аурой как у нагиева, запахом парфюма со всякой сладкой штукой, тёплыми объятьями, случайнми касаниями, своими острыми шутками, супер пупер злыми драками и самыми вайбовыми вечерами в майнкрафте. Спасибо, что дополнила мою жизнь своей красотой, в которую я с каждым годом влюбляюсь всё больше и больше, и, кажется, этому не будет конца.
+
+И в этот день, я желаю тебе счастья в том виде, в котором видешь его ты. Все в жизни пустяк, тока ты крутышка) `
+
+    // ===== ТЕКСТ ДЛЯ ЗАПОЛНИТЕЛЯ ГАЛЕРЕИ =====
+    // Эти фото нужно будет заменить на реальные, поместив их в папку photos/
+    const galleryPhotos = [
+      // Раскомментируй и добавь свои фото:
+      // { src: 'photos/photo2.jpg', alt: 'Наш любимый момент' },
+      { src: 'photos/photo1.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo2.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo3.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo5.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo6.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo7.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo8.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo9.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo10.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo11.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo12.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo13.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo14.jpg', alt: 'Ксюша и друзья' },
+      { src: 'photos/photo15.jpg', alt: 'Ксюша и друзья' },
+      // ...
+    ];
+
+    // ===== ЛАЙТБОКС =====
+    function openLightbox(src) {
+      document.getElementById('lightbox').style.display = 'flex';
+      document.getElementById('lightbox-img').src = src;
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // ===== КОНФЕТТИ =====
+    function launchConfetti(amount) {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#e91e63', '#9c27b0', '#ff5722', '#ff9800', '#ffeb3b', '#4caf50', '#2196f3', '#f44336'];
+      const emojis = ['🎉', '🎊', '🎂', '🎁', '🎈', '✨', '💖', '🌟', '🥳', '🌸', '💕'];
+
+      for (let i = 0; i < amount; i++) {
+        const el = document.createElement('div');
+        if (Math.random() > 0.6) {
+          el.className = 'confetti-emoji-piece';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        } else {
+          el.className = 'confetti-piece';
+          const size = Math.random() * 8 + 6;
+          el.style.width = size + 'px';
+          el.style.height = size + 'px';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        }
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-20px';
+        el.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        el.style.animationDelay = (Math.random() * 2) + 's';
+        container.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 6000);
+      }
+    }
+
+    // ===== ПЛАВАЮЩИЕ ЭМОДЗИ =====
+    function createFloatingEmojis() {
+      const container = document.getElementById('balloonsContainer');
+      const emojis = ['🎈', '🎀', '💖', '✨', '🌸', '🎉', '🎊', '💕', '🌟', '💗'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-emoji';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 90 + 5 + '%';
+        el.style.fontSize = (Math.random() * 20 + 24) + 'px';
+        el.style.animationDuration = (Math.random() * 15 + 15) + 's';
+        el.style.animationDelay = (Math.random() * 20) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    // ===== ПЕЧАТАНИЕ ПИСЬМА =====
+    function typeLetter() {
+      const letterEl = document.getElementById('letterBody');
+      let index = 0;
+      const speed = 35; // мс на символ
+
+      function typeNext() {
+        if (index < letterText.length) {
+          const char = letterText.charAt(index);
+          if (char === '\n') {
+            letterEl.innerHTML += '<br />';
+          } else {
+            letterEl.innerHTML += char;
+          }
+          index++;
+          // Плавный скролл к письму
+          const delay = char === '.' || char === '!' || char === '?' ? speed * 3 : speed;
+          setTimeout(typeNext, delay);
+        } else {
+          // Печать завершена
+          letterEl.classList.add('typing-done');
+          launchConfetti(40);
+          // Показать лайтбокс для галереи — появление кнопки
+          document.querySelector('.letter-footer').classList.add('fade-in');
+        }
+      }
+
+      // Очищаем и начинаем
+      letterEl.innerHTML = '';
+      letterEl.classList.remove('typing-done');
+      typeNext();
+    }
+
+    // ===== ЗАГРУЗКА ГАЛЕРЕИ =====
+    function initGallery() {
+      // Если есть реальные фото, добавить их
+      if (galleryPhotos.length > 0) {
+        const grid = document.getElementById('galleryGrid');
+        grid.innerHTML = '';
+        galleryPhotos.forEach(photo => {
+          const item = document.createElement('div');
+          item.className = 'gallery-item';
+          item.innerHTML = `<img src="${photo.src}" alt="${photo.alt}" onclick="openLightbox('${photo.src}')" loading="lazy" />`;
+          grid.appendChild(item);
+        });
+      }
+    }
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    window.addEventListener('load', function() {
+      const preloader = document.getElementById('preloader');
+      
+      setTimeout(() => {
+        preloader.classList.add('preloader-fade');
+        setTimeout(() => {
+          preloader.classList.add('preloader-hidden');
+          
+          // Запускаем всё после прелоадера
+          typeLetter();
+          createFloatingEmojis();
+          initGallery();
+          launchConfetti(15);
+        }, 500);
+      }, 1500);
+      
+      // Периодический конфетти
+      setInterval(() => launchConfetti(5), 60000);
+    });
+  </script>
+</body>
+</html>

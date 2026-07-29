@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Поздравления друзей 🎉</title>
+  <meta name="description" content="Поздравления для Ксюши от друзей! Оставь своё пожелание!" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="congrats.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💐</text></svg>" />
+  <style>
+    /* Специфичные стили для страницы пожеланий */
+    .wishes-page-title {
+      font-size: 36px;
+      text-align: center;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #e91e63, #9c27b0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .wishes-page-subtitle {
+      text-align: center;
+      font-size: 16px;
+      opacity: 0.8;
+      margin-bottom: 25px;
+    }
+
+    .wishes-nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .wishes-nav-btn {
+      padding: 12px 24px;
+      border-radius: 50px;
+      background: var(--gradient-card);
+      color: var(--text-color);
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px var(--shadow-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .wishes-nav-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px var(--shadow-color);
+    }
+
+    .wishes-nav-btn.primary {
+      background: var(--btn-bg);
+      color: var(--btn-color);
+    }
+
+    .wishes-nav-btn.primary:hover {
+      background: var(--btn-hover);
+    }
+
+    @media (max-width: 768px) {
+      .wishes-page-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Прелоадер -->
+  <div class="preloader" id="preloader">
+    <div class="loader-circle"></div>
+    <div class="preloader-icon">💐</div>
+    <div class="loading-text">Загружаем пожелания...</div>
+  </div>
+
+  <!-- Плавающие эмодзи -->
+  <div class="balloons-container" id="balloonsContainer"></div>
+
+  <!-- Конфетти -->
+  <div id="confetti-container"></div>
+
+  <!-- Тема -->
+  <div class="theme-toggle">
+    <button id="theme-button" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <!-- Бейдж -->
+  <div class="badge">💐 Продам дрова +7440445661 💐</div>
+
+  <!-- Навигационные кнопки -->
+  <button class="nav-btn prev" onclick="navigateTo('index.html')" title="На главную">🏠</button>
+
+  <div class="main-content" style="min-height: auto; padding-top: 60px;">
+    <div class="glass-container" style="max-width: 800px;">
+      <h1 class="wishes-page-title">💐 Поздравления от друзей</h1>
+      <p class="wishes-page-subtitle">Оставь своё тёплое пожелание для Ксюши! 💝</p>
+
+      <!-- Навигация -->
+      <div class="wishes-nav-buttons">
+        <button class="wishes-nav-btn" onclick="navigateTo('index.html')">
+          <span>🏠</span> На главную
+        </button>
+        <button class="wishes-nav-btn primary" onclick="navigateTo('congrats.html')">
+          <span>💌</span> Поздравление Ксюше
+        </button>
+      </div>
+
+      <!-- Форма добавления пожелания -->
+      <div class="wish-form" id="wishForm">
+        <h3 class="form-title">✍️ Написать поздравление</h3>
+        <div class="form-group">
+          <input type="text" id="wishAuthor" class="form-input" placeholder="Кто ты? (имя или ник)" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <textarea id="wishText" class="form-textarea" placeholder="Твоё тёплое пожелание для Ксюши..." maxlength="500" rows="4"></textarea>
+          <span class="char-counter"><span id="charCount">0</span>/500</span>
+        </div>
+        <div class="form-group">
+          <div class="file-upload-wrapper">
+            <label class="file-upload-btn">
+              <span>📎</span> Прикрепить фото (необязательно)
+              <input type="file" id="wishPhoto" accept="image/*" class="file-input" />
+            </label>
+            <span id="fileName" class="file-name"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <button class="submit-wish-btn" onclick="submitWish()">
+            💌 Отправить пожелание
+          </button>
+        </div>
+        <div id="submitMessage" class="submit-message" style="display:none;"></div>
+      </div>
+
+      <!-- Галерея пожеланий -->
+      <div class="wishes-gallery" id="wishesGallery">
+        <!-- Пожелания будут загружаться из localStorage -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Лайтбокс ===== -->
+  <div id="lightbox" class="lightbox" style="display:none;" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Фото" />
+  </div>
+
+  <!-- Финишная строка -->
+  <div class="footer-section">
+    <div class="bouncing-row">
+      <span>🎉</span>
+      <span>🎂</span>
+      <span>🎁</span>
+      <span>🥳</span>
+      <span>💖</span>
+      <span>🌸</span>
+      <span>✨</span>
+      <span>🎊</span>
+    </div>
+    <p class="footer-text">С 18-летием, Ксюша! 💖</p>
+    <p class="footer-small">За горами, за лесами, где туманы над полями
+Там страна чудес живёт, и волшебник всех зовёт
+Там летают чудо-птицы, гнёзда вьют, едят пшеницу
+Там Дюймовочка живёт, с ручейка водичку пьёт 🗣️</p>
+  </div>
+
+  <script>
+    // ===== ТЕМА =====
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById('theme-button');
+      if (body.classList.contains('dark-theme')) {
+        body.classList.remove('dark-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        body.classList.add('dark-theme');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.getElementById('theme-button').textContent = '☀️';
+    }
+
+    // ===== НАВИГАЦИЯ =====
+    function navigateTo(page) {
+      document.body.classList.add('page-transition');
+      setTimeout(() => { window.location.href = page; }, 300);
+    }
+
+    // ===== ПОЖЕЛАНИЯ ДРУЗЕЙ (localStorage) =====
+    function getWishes() {
+      try {
+        return JSON.parse(localStorage.getItem('ksusha_wishes')) || [];
+      } catch { return []; }
+    }
+
+    function saveWishes(wishes) {
+      localStorage.setItem('ksusha_wishes', JSON.stringify(wishes));
+    }
+
+    function renderWishes() {
+      const container = document.getElementById('wishesGallery');
+      const wishes = getWishes();
+
+      if (wishes.length === 0) {
+        container.innerHTML = `
+          <div class="no-wishes">
+            <span class="no-wishes-icon">💝</span>
+            <p>Пока нет пожеланий. Будь первым(ой), кто поздравит Ксюшу!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = wishes.map((w, i) => `
+        <div class="wish-card fade-in" style="animation-delay: ${i * 0.1}s">
+          ${w.photo ? `<div class="wish-card-photo"><img src="${w.photo}" alt="Фото от ${w.author}" onclick="openLightbox('${w.photo}')" /></div>` : ''}
+          <div class="wish-card-content">
+            <p class="wish-card-text">${escapeHtml(w.text)}</p>
+            <div class="wish-card-footer">
+              <span class="wish-card-author">💗 ${escapeHtml(w.author)}</span>
+              <span class="wish-card-date">${w.date}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ===== ОТПРАВКА ПОЖЕЛАНИЯ =====
+    function submitWish() {
+      const author = document.getElementById('wishAuthor').value.trim();
+      const text = document.getElementById('wishText').value.trim();
+      const fileInput = document.getElementById('wishPhoto');
+      const submitMsg = document.getElementById('submitMessage');
+      const submitBtn = document.querySelector('.submit-wish-btn');
+
+      if (!author) {
+        showSubmitMsg('Пожалуйста, напиши, кто ты! 🙏', 'error');
+        return;
+      }
+      if (!text) {
+        showSubmitMsg('Напиши хоть пару тёплых слов! 💝', 'error');
+        return;
+      }
+      if (text.length < 5) {
+        showSubmitMsg('Слишком коротко! Напиши что-нибудь от души ✨', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Отправляем...';
+
+      const processSubmit = (photoDataUrl) => {
+        const wishes = getWishes();
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+        
+        wishes.unshift({
+          id: Date.now(),
+          author: author,
+          text: text,
+          photo: photoDataUrl || null,
+          date: dateStr
+        });
+
+        saveWishes(wishes);
+        renderWishes();
+        
+        // Сброс формы
+        document.getElementById('wishAuthor').value = '';
+        document.getElementById('wishText').value = '';
+        document.getElementById('wishPhoto').value = '';
+        document.getElementById('fileName').textContent = '';
+        document.getElementById('charCount').textContent = '0';
+        
+        submitBtn.disabled = false;
+        submitBtn.textContent = '💌 Отправить пожелание';
+        
+        showSubmitMsg('Спасибо! Твоё пожелание добавлено! 💖🎉', 'success');
+        launchConfetti(30);
+        
+        // Прокрутка к пожеланиям
+        setTimeout(() => {
+          document.querySelector('.wishes-gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
+      };
+
+      // Если есть фото, читаем как Data URL
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          showSubmitMsg('Фото слишком большое! Выбери до 5MB 📷', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = '💌 Отправить пожелание';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          processSubmit(e.target.result);
+        };
+        reader.onerror = function() {
+          showSubmitMsg('Ошибка при чтении файла. Попробуй другое фото.', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = '💌 Отправить пожелание';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        processSubmit(null);
+      }
+    }
+
+    function showSubmitMsg(text, type) {
+      const el = document.getElementById('submitMessage');
+      el.textContent = text;
+      el.className = 'submit-message ' + type;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+
+    // ===== СЧЁТЧИК СИМВОЛОВ =====
+    document.addEventListener('DOMContentLoaded', function() {
+      const textarea = document.getElementById('wishText');
+      if (textarea) {
+        textarea.addEventListener('input', function() {
+          document.getElementById('charCount').textContent = this.value.length;
+        });
+      }
+    });
+
+    // ===== ИМЯ ФАЙЛА =====
+    document.addEventListener('DOMContentLoaded', function() {
+      const fileInput = document.getElementById('wishPhoto');
+      if (fileInput) {
+        fileInput.addEventListener('change', function() {
+          const nameEl = document.getElementById('fileName');
+          if (this.files && this.files[0]) {
+            nameEl.textContent = '📷 ' + this.files[0].name;
+          } else {
+            nameEl.textContent = '';
+          }
+        });
+      }
+    });
+
+    // ===== ЛАЙТБОКС =====
+    function openLightbox(src) {
+      document.getElementById('lightbox').style.display = 'flex';
+      document.getElementById('lightbox-img').src = src;
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // ===== КОНФЕТТИ =====
+    function launchConfetti(amount) {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#e91e63', '#9c27b0', '#ff5722', '#ff9800', '#ffeb3b', '#4caf50', '#2196f3', '#f44336'];
+      const emojis = ['🎉', '🎊', '🎂', '🎁', '🎈', '✨', '💖', '🌟', '🥳', '🌸', '💕'];
+
+      for (let i = 0; i < amount; i++) {
+        const el = document.createElement('div');
+        if (Math.random() > 0.6) {
+          el.className = 'confetti-emoji-piece';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        } else {
+          el.className = 'confetti-piece';
+          const size = Math.random() * 8 + 6;
+          el.style.width = size + 'px';
+          el.style.height = size + 'px';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        }
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-20px';
+        el.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        el.style.animationDelay = (Math.random() * 2) + 's';
+        container.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 6000);
+      }
+    }
+
+    // ===== ПЛАВАЮЩИЕ ЭМОДЗИ =====
+    function createFloatingEmojis() {
+      const container = document.getElementById('balloonsContainer');
+      const emojis = ['🎈', '🎀', '💖', '✨', '🌸', '🎉', '🎊', '💕', '🌟', '💗'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-emoji';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 90 + 5 + '%';
+        el.style.fontSize = (Math.random() * 20 + 24) + 'px';
+        el.style.animationDuration = (Math.random() * 15 + 15) + 's';
+        el.style.animationDelay = (Math.random() * 20) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    window.addEventListener('load', function() {
+      const preloader = document.getElementById('preloader');
+      
+      setTimeout(() => {
+        preloader.classList.add('preloader-fade');
+        setTimeout(() => {
+          preloader.classList.add('preloader-hidden');
+          
+          renderWishes();
+          createFloatingEmojis();
+          launchConfetti(15);
+        }, 500);
+      }, 1000);
+      
+      // Периодический конфетти
+      setInterval(() => launchConfetti(5), 60000);
+    });
+  </script>
+</body>
+</html>

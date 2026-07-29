@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Днём Рождения, Ксюша! 🎉</title>
+  <meta name="description" content="Поздравление с 18-летием для Ксюши! Самый лучший день рождения." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
+</head>
+<body>
+  <!-- Прелоадер -->
+  <div class="preloader" id="preloader">
+    <div class="loader-circle"></div>
+    <div class="preloader-icon">🎀</div>
+    <div class="loading-text">Загружаем магию дня рождения...</div>
+  </div>
+
+  <!-- Шары и эмодзи -->
+  <div class="balloons-container" id="balloonsContainer"></div>
+
+  <!-- Конфетти -->
+  <div id="confetti-container"></div>
+
+  <!-- Тема -->
+  <div class="theme-toggle">
+    <button id="theme-button" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <!-- Бейдж -->
+  <div class="badge">🎉 Ксюша ❤️</div>
+
+  <!-- Главный контент -->
+  <div class="main-content">
+    <div class="glass-container">
+      <h1 class="welcome-title">С Днём Рождения, Ксю! 🎉</h1>
+      <p class="welcome-subtitle">18 лет - новый уровень ✨</p>
+
+      <!-- Фотография (кликабельная) -->
+      <div class="photo-wrapper" id="mainPhoto" onclick="handlePhotoClick()">
+        <div class="photo-frame">
+          <img src="photos/photo16.jpg" alt="Ксюша" class="photo-img" />
+          <div class="photo-glare"></div>
+        </div>
+        <div class="photo-hint">👆 Нажми на фото, чтобы открыть поздравление!</div>
+      </div>
+
+      <!-- Таймер -->
+      <div class="countdown-section">
+        <h3>До твоего 18-летия осталось:</h3>
+        <div class="countdown-display">
+          <div class="countdown-item">
+            <span id="days" class="count-number">0</span>
+            <span class="count-label">Дней</span>
+          </div>
+          <div class="countdown-item">
+            <span id="hours" class="count-number">0</span>
+            <span class="count-label">Часов</span>
+          </div>
+          <div class="countdown-item">
+            <span id="minutes" class="count-number">0</span>
+            <span class="count-label">Минут</span>
+          </div>
+          <div class="countdown-item">
+            <span id="seconds" class="count-number">0</span>
+            <span class="count-label">Секунд</span>
+          </div>
+        </div>
+        <p class="birthday-message" id="birthdayMsg">💖 Скоро наступит самый важный день! 💖</p>
+      </div>
+
+      <!-- Кнопки быстрой навигации -->
+      <div class="quick-nav">
+        <button class="quick-nav-btn primary" onclick="openFriendsPasswordModal()">
+          <span>💐</span> Пожелания
+        </button>
+      </div>
+    </div>
+
+    <!-- Танцующие эмодзи -->
+    <div class="bouncing-row">
+      <span>🎉</span>
+      <span>🎂</span>
+      <span>🎁</span>
+      <span>🥳</span>
+      <span>💖</span>
+    </div>
+  </div>
+
+  <!-- Модальное окно для пароля (Ксюша) -->
+  <div id="passwordModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-icon">🔐</span>
+        <h2>Введи секретный код</h2>
+        <p class="modal-subtitle">Только для одной девушки!</p>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="passwordInput" class="password-input" placeholder="Введи пароль..." maxlength="20" autocomplete="off" />
+        <div class="password-hint">Подсказка: Спроси-ка у меня</div>
+        <div id="passwordError" class="password-error" style="display:none;">❌ Неправильный пароль! Попробуй ещё раз.</div>
+        <button class="submit-password-btn" onclick="checkPassword()">✨ Открыть поздравление ✨</button>
+      </div>
+      <button class="modal-close" onclick="closePasswordModal()">✕</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно для друзей (пароль "Друн") -->
+  <div id="friendsPasswordModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-icon">💐</span>
+        <h2>Введи пароль для пожеланий</h2>
+        <p class="modal-subtitle">Только для друзей!</p>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="friendsPasswordInput" class="password-input" placeholder="Введи пароль..." maxlength="20" autocomplete="off" />
+        <div class="password-hint">Подсказка: Меллность 🤫</div>
+        <div id="friendsPasswordError" class="password-error" style="display:none;">❌ Неправильный пароль! Попробуй ещё раз.</div>
+        <button class="submit-password-btn" onclick="checkFriendsPassword()">💐 Открыть пожелания</button>
+      </div>
+      <button class="modal-close" onclick="closeFriendsPasswordModal()">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== ТЕМА =====
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById('theme-button');
+      if (body.classList.contains('dark-theme')) {
+        body.classList.remove('dark-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        body.classList.add('dark-theme');
+        btn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.getElementById('theme-button').textContent = '☀️';
+    }
+
+    // ===== НАВИГАЦИЯ =====
+    function navigateTo(page) {
+      document.body.classList.add('page-transition');
+      setTimeout(() => { window.location.href = page; }, 300);
+    }
+
+    // ===== ТАЙМЕР =====
+    function updateCountdown() {
+      const now = new Date();
+      const birthday = new Date(2026, 6, 31, 0, 0, 0); // 31 июля 2026
+
+      const diff = birthday - now;
+
+      if (diff <= 0 && diff > -86400000) {
+        // Сегодня день рождения!
+        document.getElementById('days').textContent = '0';
+        document.getElementById('hours').textContent = '0';
+        document.getElementById('minutes').textContent = '0';
+        document.getElementById('seconds').textContent = '0';
+        document.getElementById('birthdayMsg').textContent = '🎉 УРААААААААААААААААААААААААААААА!!! 🎉';
+        document.body.classList.add('birthday-mode');
+        launchConfetti(100);
+        setInterval(() => launchConfetti(30), 30000);
+        return;
+      }
+
+      if (diff < 0) {
+        // После дня рождения
+        document.getElementById('birthdayMsg').textContent = '🎉 Твой день рождения был! Надеюсь, он был потрясающим! 🎉';
+        document.getElementById('days').textContent = '🎉';
+        document.getElementById('hours').textContent = '🎉';
+        document.getElementById('minutes').textContent = '🎉';
+        document.getElementById('seconds').textContent = '🎉';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (86400000)) / (3600000));
+      const minutes = Math.floor((diff % 3600000) / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = hours;
+      document.getElementById('minutes').textContent = minutes;
+      document.getElementById('seconds').textContent = seconds;
+
+      if (days > 0) {
+        document.getElementById('birthdayMsg').textContent = `💖 Осталось всего ${days} дней! 💖`;
+      } else if (days === 0) {
+        document.getElementById('birthdayMsg').textContent = '🎉 ЗАВТРА! ВСЁ БУДЕТ ЗАВТРА! 🎉';
+      }
+
+      setTimeout(updateCountdown, 1000);
+    }
+
+    // ===== ПАРОЛЬ (Ксюша) =====
+    const SECRET_PASSWORD = 'ксюша18'; //Если ты сюда попал, чтобы найти пароль то имей совесть(XD)
+
+    function handlePhotoClick() {
+      document.getElementById('passwordModal').style.display = 'flex';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('passwordError').style.display = 'none';
+      setTimeout(() => {
+        document.getElementById('passwordInput').focus();
+      }, 300);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').style.display = 'none';
+    }
+
+    function checkPassword() {
+      const input = document.getElementById('passwordInput').value.toLowerCase().trim();
+      const errorEl = document.getElementById('passwordError');
+
+      if (input === SECRET_PASSWORD || input === 'ksusha18') {
+        errorEl.style.display = 'none';
+        launchConfetti(50);
+        setTimeout(() => {
+          window.location.href = 'congrats.html';
+        }, 500);
+      } else {
+        errorEl.style.display = 'block';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('passwordInput').focus();
+        // Встряска
+        document.querySelector('#passwordModal .modal-content').style.animation = 'shake 0.5s ease';
+        setTimeout(() => {
+          document.querySelector('#passwordModal .modal-content').style.animation = '';
+        }, 500);
+      }
+    }
+
+    // Обработка Enter в поле пароля (Ксюша)
+    document.addEventListener('DOMContentLoaded', function() {
+      const pwdInput = document.getElementById('passwordInput');
+      if (pwdInput) {
+        pwdInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') checkPassword();
+        });
+      }
+    });
+
+    // ===== ПАРОЛЬ (Друзья) =====
+    const FRIENDS_PASSWORD = 'друн';
+
+    function openFriendsPasswordModal() {
+      document.getElementById('friendsPasswordModal').style.display = 'flex';
+      document.getElementById('friendsPasswordInput').value = '';
+      document.getElementById('friendsPasswordError').style.display = 'none';
+      setTimeout(() => {
+        document.getElementById('friendsPasswordInput').focus();
+      }, 300);
+    }
+
+    function closeFriendsPasswordModal() {
+      document.getElementById('friendsPasswordModal').style.display = 'none';
+    }
+
+    function checkFriendsPassword() {
+      const input = document.getElementById('friendsPasswordInput').value.toLowerCase().trim();
+      const errorEl = document.getElementById('friendsPasswordError');
+
+      if (input === FRIENDS_PASSWORD) {
+        errorEl.style.display = 'none';
+        launchConfetti(30);
+        setTimeout(() => {
+          window.location.href = 'wishes.html';
+        }, 500);
+      } else {
+        errorEl.style.display = 'block';
+        document.getElementById('friendsPasswordInput').value = '';
+        document.getElementById('friendsPasswordInput').focus();
+        // Встряска
+        document.querySelector('#friendsPasswordModal .modal-content').style.animation = 'shake 0.5s ease';
+        setTimeout(() => {
+          document.querySelector('#friendsPasswordModal .modal-content').style.animation = '';
+        }, 500);
+      }
+    }
+
+    // Обработка Enter в поле пароля (Друзья)
+    document.addEventListener('DOMContentLoaded', function() {
+      const friendsInput = document.getElementById('friendsPasswordInput');
+      if (friendsInput) {
+        friendsInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') checkFriendsPassword();
+        });
+      }
+    });
+
+    // ===== КОНФЕТТИ =====
+    function launchConfetti(amount) {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#e91e63', '#9c27b0', '#ff5722', '#ff9800', '#ffeb3b', '#4caf50', '#2196f3', '#f44336'];
+      const emojis = ['🎉', '🎊', '🎂', '🎁', '🎈', '✨', '💖', '🌟', '🥳'];
+
+      for (let i = 0; i < amount; i++) {
+        const el = document.createElement('div');
+        if (Math.random() > 0.6) {
+          el.className = 'confetti-emoji-piece';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        } else {
+          el.className = 'confetti-piece';
+          const size = Math.random() * 8 + 6;
+          el.style.width = size + 'px';
+          el.style.height = size + 'px';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        }
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-20px';
+        el.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        el.style.animationDelay = (Math.random() * 2) + 's';
+        container.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 6000);
+      }
+    }
+
+    // ===== ПЛАВАЮЩИЕ ЭМОДЗИ =====
+    function createFloatingEmojis() {
+      const container = document.getElementById('balloonsContainer');
+      const emojis = ['🎈', '🎀', '💖', '✨', '🌸', '🎉', '🎊', '💕'];
+      for (let i = 0; i < 15; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-emoji';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 90 + 5 + '%';
+        el.style.fontSize = (Math.random() * 20 + 24) + 'px';
+        el.style.animationDuration = (Math.random() * 15 + 15) + 's';
+        el.style.animationDelay = (Math.random() * 20) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    // ===== ЗАКРЫТИЕ МОДАЛОК ПО ESC =====
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closePasswordModal();
+        closeFriendsPasswordModal();
+      }
+    });
+
+    // Клик вне модалок
+    document.getElementById('passwordModal').addEventListener('click', function(e) {
+      if (e.target === this) closePasswordModal();
+    });
+    document.getElementById('friendsPasswordModal').addEventListener('click', function(e) {
+      if (e.target === this) closeFriendsPasswordModal();
+    });
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    window.addEventListener('load', function() {
+      const preloader = document.getElementById('preloader');
+      setTimeout(() => {
+        preloader.classList.add('preloader-fade');
+        setTimeout(() => {
+          preloader.classList.add('preloader-hidden');
+          launchConfetti(20);
+        }, 500);
+      }, 1500);
+      
+      updateCountdown();
+      createFloatingEmojis();
+      
+      // Периодический маленький конфетти
+      setInterval(() => launchConfetti(5), 45000);
+    });
+  </script>
+
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+      20%, 40%, 60%, 80% { transform: translateX(10px); }
+    }
+  </style>
+</body>
+</html>
