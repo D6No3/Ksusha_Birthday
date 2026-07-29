@@ -8,6 +8,13 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="congrats.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💐</text></svg>" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js">
+  </script>
+
   <style>
     /* Специфичные стили для страницы пожеланий */
     .wishes-page-title {
@@ -65,6 +72,39 @@
 
     .wishes-nav-btn.primary:hover {
       background: var(--btn-hover);
+    }
+
+    /* Счётчик пожеланий */
+    .wishes-counter {
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.7;
+      margin-bottom: 20px;
+      font-family: 'Comfortaa', cursive;
+    }
+
+    /* Статус загрузки */
+    .loading-wishes {
+      text-align: center;
+      padding: 30px;
+      font-size: 16px;
+      opacity: 0.6;
+      grid-column: 1 / -1;
+    }
+
+    .loading-wishes .spinner {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(233, 30, 99, 0.2);
+      border-radius: 50%;
+      border-top-color: #e91e63;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     @media (max-width: 768px) {
@@ -139,9 +179,15 @@
         <div id="submitMessage" class="submit-message" style="display:none;"></div>
       </div>
 
+      <!-- Счётчик пожеланий -->
+      <div class="wishes-counter" id="wishesCounter">💗 Загрузка пожеланий...</div>
+
       <!-- Галерея пожеланий -->
       <div class="wishes-gallery" id="wishesGallery">
-        <!-- Пожелания будут загружаться из localStorage -->
+        <div class="loading-wishes">
+          <div class="spinner"></div>
+          <p>Загружаем пожелания друзей...</p>
+        </div>
       </div>
     </div>
   </div>
@@ -172,6 +218,19 @@
   </div>
 
   <script>
+    // ===== ИНИЦИАЛИЗАЦИЯ FIREBASE =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyDeiFe7-B9Nee9FMJAxF1D3IJzun53rn6U",
+      authDomain: "ksusha-birthday.firebaseapp.com",
+      projectId: "ksusha-birthday",
+      storageBucket: "ksusha-birthday.firebasestorage.app",
+      messagingSenderId: "285921710606",
+      appId: "1:285921710606:web:5226b841a3380c5685625f"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
     // ===== ТЕМА =====
     function toggleTheme() {
       const body = document.body;
@@ -199,22 +258,37 @@
       setTimeout(() => { window.location.href = page; }, 300);
     }
 
-    // ===== ПОЖЕЛАНИЯ ДРУЗЕЙ (localStorage) =====
-    function getWishes() {
-      try {
-        return JSON.parse(localStorage.getItem('ksusha_wishes')) || [];
-      } catch { return []; }
-    }
+    // ===== REAL-TIME ПОЖЕЛАНИЯ (Firestore) =====
+    let allWishes = [];
 
-    function saveWishes(wishes) {
-      localStorage.setItem('ksusha_wishes', JSON.stringify(wishes));
+    function listenWishes() {
+      db.collection('wishes')
+        .orderBy('createdAt', 'desc')
+        .onSnapshot((snapshot) => {
+          allWishes = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+          renderWishes();
+          updateCounter();
+        }, (error) => {
+          console.error('Ошибка загрузки пожеланий:', error);
+          document.getElementById('wishesGallery').innerHTML = `
+            <div class="no-wishes">
+              <span class="no-wishes-icon">😢</span>
+              <p>Не удалось загрузить пожелания. Попробуй обновить страницу.</p>
+              <button onclick="listenWishes()" class="submit-wish-btn" style="max-width: 250px; margin: 15px auto 0;">
+                🔄 Попробовать снова
+              </button>
+            </div>
+          `;
+        });
     }
 
     function renderWishes() {
       const container = document.getElementById('wishesGallery');
-      const wishes = getWishes();
 
-      if (wishes.length === 0) {
+      if (allWishes.length === 0) {
         container.innerHTML = `
           <div class="no-wishes">
             <span class="no-wishes-icon">💝</span>
@@ -224,18 +298,35 @@
         return;
       }
 
-      container.innerHTML = wishes.map((w, i) => `
+      container.innerHTML = allWishes.map((w, i) => `
         <div class="wish-card fade-in" style="animation-delay: ${i * 0.1}s">
-          ${w.photo ? `<div class="wish-card-photo"><img src="${w.photo}" alt="Фото от ${w.author}" onclick="openLightbox('${w.photo}')" /></div>` : ''}
+          ${w.photo ? `
+            <div class="wish-card-photo">
+              <img src="${w.photo}" alt="Фото от ${escapeHtml(w.author)}" onclick="openLightbox('${w.photo}')" loading="lazy" />
+            </div>
+          ` : ''}
           <div class="wish-card-content">
             <p class="wish-card-text">${escapeHtml(w.text)}</p>
             <div class="wish-card-footer">
               <span class="wish-card-author">💗 ${escapeHtml(w.author)}</span>
-              <span class="wish-card-date">${w.date}</span>
+              <span class="wish-card-date">${w.date || ''}</span>
             </div>
           </div>
         </div>
       `).join('');
+    }
+
+    function updateCounter() {
+      const counter = document.getElementById('wishesCounter');
+      const word = getWishWord(allWishes.length);
+      counter.textContent = `💗 ${allWishes.length} ${word}`;
+    }
+
+    function getWishWord(count) {
+      if (count === 0) return 'пожеланий';
+      if (count === 1) return 'пожелание';
+      if (count >= 2 && count <= 4) return 'пожелания';
+      return 'пожеланий';
     }
 
     function escapeHtml(text) {
@@ -244,14 +335,59 @@
       return div.innerHTML;
     }
 
+    // ===== СЖАТИЕ ФОТО В BASE64 (для хранения в Firestore) =====
+    function compressToBase64(file, maxWidth = 800, quality = 0.6) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            // Уменьшаем до 800px по ширине
+            if (width > maxWidth) {
+              height = (maxWidth / width) * height;
+              width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Получаем Base64 строку (Data URL)
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            
+            // Проверяем размер (лимит Firestore 1MB, оставляем запас)
+            const sizeInMB = dataUrl.length * 0.75 / 1024 / 1024;
+            if (sizeInMB > 0.8) {
+              // Если слишком большой — сжимаем сильнее
+              const higherQuality = quality * 0.6;
+              const smallerDataUrl = canvas.toDataURL('image/jpeg', higherQuality);
+              resolve(smallerDataUrl);
+            } else {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     // ===== ОТПРАВКА ПОЖЕЛАНИЯ =====
-    function submitWish() {
+    async function submitWish() {
       const author = document.getElementById('wishAuthor').value.trim();
       const text = document.getElementById('wishText').value.trim();
       const fileInput = document.getElementById('wishPhoto');
       const submitMsg = document.getElementById('submitMessage');
       const submitBtn = document.querySelector('.submit-wish-btn');
 
+      // Валидация
       if (!author) {
         showSubmitMsg('Пожалуйста, напиши, кто ты! 🙏', 'error');
         return;
@@ -265,25 +401,45 @@
         return;
       }
 
+      // Блокируем кнопку
       submitBtn.disabled = true;
       submitBtn.textContent = '⏳ Отправляем...';
 
-      const processSubmit = (photoDataUrl) => {
-        const wishes = getWishes();
+      try {
+        let photoBase64 = null;
+
+        // Если есть фото — сжимаем в Base64
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          if (file.size > 20 * 1024 * 1024) {
+            showSubmitMsg('Фото слишком большое! Выбери до 20MB 📷', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '💌 Отправить пожелание';
+            return;
+          }
+          
+          submitBtn.textContent = '📸 Сжимаем фото...';
+          photoBase64 = await compressToBase64(file);
+        }
+
+        // Формируем дату
         const now = new Date();
-        const dateStr = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-        
-        wishes.unshift({
-          id: Date.now(),
-          author: author,
-          text: text,
-          photo: photoDataUrl || null,
-          date: dateStr
+        const dateStr = now.toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
         });
 
-        saveWishes(wishes);
-        renderWishes();
-        
+        // Сохраняем в Firestore
+        submitBtn.textContent = '💾 Сохраняем...';
+        await db.collection('wishes').add({
+          author: author,
+          text: text,
+          photo: photoBase64,
+          date: dateStr,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
         // Сброс формы
         document.getElementById('wishAuthor').value = '';
         document.getElementById('wishText').value = '';
@@ -299,31 +455,17 @@
         
         // Прокрутка к пожеланиям
         setTimeout(() => {
-          document.querySelector('.wishes-gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 300);
-      };
+          document.querySelector('.wishes-gallery').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }, 500);
 
-      // Если есть фото, читаем как Data URL
-      if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        if (file.size > 5 * 1024 * 1024) {
-          showSubmitMsg('Фото слишком большое! Выбери до 5MB 📷', 'error');
-          submitBtn.disabled = false;
-          submitBtn.textContent = '💌 Отправить пожелание';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          processSubmit(e.target.result);
-        };
-        reader.onerror = function() {
-          showSubmitMsg('Ошибка при чтении файла. Попробуй другое фото.', 'error');
-          submitBtn.disabled = false;
-          submitBtn.textContent = '💌 Отправить пожелание';
-        };
-        reader.readAsDataURL(file);
-      } else {
-        processSubmit(null);
+      } catch (error) {
+        console.error('Ошибка:', error);
+        showSubmitMsg('Что-то пошло не так... Попробуй ещё раз 🙏', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '💌 Отправить пожелание';
       }
     }
 
@@ -427,7 +569,8 @@
         setTimeout(() => {
           preloader.classList.add('preloader-hidden');
           
-          renderWishes();
+          // Запускаем real-time прослушивание
+          listenWishes();
           createFloatingEmojis();
           launchConfetti(15);
         }, 500);
